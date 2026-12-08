@@ -4,12 +4,12 @@ import inspect
 import os
 import re as regex
 from logging import Logger
-from multiprocess import Manager, Process
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 from maco import yara
 from maco.model import ConnUsageEnum, Encryption, ExtractorModel
+from multiprocess import Manager, Process
 
 from configextractor.frameworks.base import Extractor, Framework
 
@@ -195,10 +195,10 @@ if result:
                 return False
             elif len(parameters) == 1:
                 # Check if the parameter is annotated for bytes (which is what we expect when calling the function)
-                return parameters[0].annotation in [inspect._empty, bytes]
+                return parameters[0].annotation in [inspect._empty, bytes, "bytes"]
             else:
                 # Check to see if the first is annotated for bytes and all others have a default assigned
-                return parameters[0].annotation in [inspect._empty, bytes] and all(
+                return parameters[0].annotation in [inspect._empty, bytes, "bytes"] and all(
                     [p.default != inspect._empty for p in parameters[1:]]
                 )
         else:

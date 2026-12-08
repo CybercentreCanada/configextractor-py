@@ -74,6 +74,7 @@ CAPE_EXTRACTORS = [
     "CAPE-parsers.cape_parsers.CAPE.core.Remus",
     "CAPE-parsers.cape_parsers.CAPE.core.AxolotLoader",
     "CAPE-parsers.cape_parsers.CAPE.community.LimeRAT",
+    "CAPE-parsers.cape_parsers.CAPE.community.DarkCloud",
 ]
 
 

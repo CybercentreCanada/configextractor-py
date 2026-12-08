@@ -335,6 +335,7 @@ class ConfigExtractor:
 
         """
         with self._prepare_run(sample, parser_blocklist) as (sample_path, parsers_to_run):
+
             def _run_parsers(framework, parser_list):
                 result = self.FRAMEWORK_LIBRARY_MAPPING[framework].run(sample_path, parser_list, timeout)
                 self.finalize(result)
