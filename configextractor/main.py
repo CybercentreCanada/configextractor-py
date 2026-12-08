@@ -334,21 +334,28 @@ class ConfigExtractor:
             (Dict[str, List[dict]]): Results from the parsers across different frameworks
 
         """
-        results = dict()
-
         with self._prepare_run(sample, parser_blocklist) as (sample_path, parsers_to_run):
-            for framework, parser_list in parsers_to_run.items():
-                if parser_list:
-                    self.log.debug(
-                        f"Running the following under the {framework} framework with YARA: "
-                        + f"{[p.id for p in parser_list]}"
-                    )
-                    result = self.FRAMEWORK_LIBRARY_MAPPING[framework].run(sample_path, parser_list, timeout)
-                    self.finalize(result)
-                    if result:
-                        results[framework] = result
+            def _run_parsers(framework, parser_list):
+                result = self.FRAMEWORK_LIBRARY_MAPPING[framework].run(sample_path, parser_list, timeout)
+                self.finalize(result)
+                if result:
+                    results[framework] = result
 
-        return results
+            with Manager() as manager:
+                results = manager.dict()
+                processes = [
+                    Process(target=_run_parsers, args=(framework, parser_list))
+                    for framework, parser_list in parsers_to_run.items()
+                    if parser_list
+                ]
+
+                for process in processes:
+                    process.start()
+
+                for process in processes:
+                    process.join(timeout=timeout)
+
+                return dict(results)
 
     def iter_parsers(
         self, sample: str, parser_blocklist: List[str] = None, timeout: int = 30
